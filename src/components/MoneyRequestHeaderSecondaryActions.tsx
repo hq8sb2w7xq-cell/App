@@ -24,6 +24,7 @@ import useResponsiveLayout from '@hooks/useResponsiveLayout';
 import useRestrictedActionPolicyID from '@hooks/useRestrictedActionPolicyID';
 import useShouldDisplayButtonsInSeparateLine from '@hooks/useShouldDisplayButtonsInSeparateLine';
 import useSplitEffectivePolicy from '@hooks/useSplitEffectivePolicy';
+import useStyleUtils from '@hooks/useStyleUtils';
 import useTheme from '@hooks/useTheme';
 import useThemeStyles from '@hooks/useThemeStyles';
 import useThrottledButtonState from '@hooks/useThrottledButtonState';
@@ -88,6 +89,8 @@ type MoneyRequestHeaderSecondaryActionsProps = {
     onBackButtonPress: (prioritizeBackTo?: boolean, options?: {afterTransition?: () => void}) => void;
 };
 
+const MORE_BUTTON_MIN_WIDTH = 80;
+
 function MoneyRequestHeaderSecondaryActions({reportID, onBackButtonPress}: MoneyRequestHeaderSecondaryActionsProps) {
     // eslint-disable-next-line rulesdir/prefer-shouldUseNarrowLayout-instead-of-isSmallScreenWidth
     const {isInNarrowPaneModal, isSmallScreenWidth} = useResponsiveLayout();
@@ -97,6 +100,7 @@ function MoneyRequestHeaderSecondaryActions({reportID, onBackButtonPress}: Money
         | PlatformStackRouteProp<RightModalNavigatorParamList, typeof SCREENS.RIGHT_MODAL.SEARCH_MONEY_REQUEST_REPORT>
     >();
     const styles = useThemeStyles();
+    const StyleUtils = useStyleUtils();
     const theme = useTheme();
     const {translate, localeCompare} = useLocalize();
     const {login: currentUserLogin, accountID, localCurrencyCode} = useCurrentUserPersonalDetails();
@@ -560,6 +564,7 @@ function MoneyRequestHeaderSecondaryActions({reportID, onBackButtonPress}: Money
     }
 
     const shouldPopoverUseScrollView = getShouldPopoverUseScrollView(applicableSecondaryActions);
+    const moreButtonWrapperStyle = !hasPrimaryAction ? [!isNarrowButton ? styles.flexGrow4 : StyleUtils.getMinimumWidth(MORE_BUTTON_MIN_WIDTH)] : undefined;
 
     return (
         <>
@@ -572,7 +577,7 @@ function MoneyRequestHeaderSecondaryActions({reportID, onBackButtonPress}: Money
                 options={applicableSecondaryActions}
                 shouldPopoverUseScrollView={shouldPopoverUseScrollView}
                 isSplitButton={false}
-                wrapperStyle={!isNarrowButton && !hasPrimaryAction ? [styles.flexGrow4] : undefined}
+                wrapperStyle={moreButtonWrapperStyle}
             />
             {!!rejectModalAction && (
                 <HoldOrRejectEducationalModal
